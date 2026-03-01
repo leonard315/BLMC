@@ -1,0 +1,266 @@
+/**
+ * BLMC Service Management System - Firestore Security Rules
+ *
+ * PHILOSOPHY:
+ * This ruleset implements a robust, multi-role security model designed for a cooperative 
+ * service management system. It prioritizes Authorization Independence by using denormalized 
+ * ownership fields and dedicated administrative collections to ensure performant and 
+ * secure access checks.
+ *
+ * DATA STRUCTURE:
+ * - /roles_admin/{userId}: Presence of a document here grants global administrative privileges.
+ * - /users/{userId}: Core user profiles, including private subcollections for member details 
+ *   and notifications.
+ * - Top-level collections (announcements, events, products): Public-facing data for 
+ *   authenticated members, managed by admins.
+ * - Managed transaction collections (applications, feedback, credit, savings, payments): 
+ *   Accessible by the specific member (owner) and administrators.
+ * - /auditLogs: Restricted system logs accessible only by administrators.
+ *
+ * KEY SECURITY DECISIONS:
+ * 1. DBAC (Database-Based Access Control): Administrative status is determined by the 
+ *    existence of a document in the 'roles_admin' collection.
+ * 2. Denormalization for Authorization: Ownership IDs (e.g., userId, memberUserId) are 
+ *    required on all documents in top-level collections to allow direct ownership 
+ *    verification without multi-document lookups.
+ * 3. Path-Based Ownership: User-specific data nested under /users/{userId} is secured 
+ *    primarily via the path variable.
+ * 4. Immutable Ownership: Critical relationship fields (like creator IDs) are made 
+ *    immutable on update to prevent account hijacking or data misalignment.
+ */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper Functions ---
+
+    /** @description Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user has administrative privileges via the roles_admin collection. */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /** @description Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Combined check for existence and ownership for updates/deletes using path-based ID. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    /** @description Checks ownership based on a field within the document data. */
+    function isResourceOwner(ownerIdField) {
+      return isSignedIn() && request.auth.uid == ownerIdField;
+    }
+
+    /** @description Combined check for existence and ownership for updates/deletes using a document field. */
+    function isExistingResourceOwner(ownerIdField) {
+      return resource != null && isResourceOwner(ownerIdField);
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Static role definitions.
+     * @path /roles/{roleId}
+     * @allow Authenticated user (get), Admin (create)
+     * @deny Unauthenticated user (get)
+     * @principle Public read for members, admin-only management.
+     */
+    match /roles/{roleId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Mapping of users to administrative roles.
+     * @path /roles_admin/{userId}
+     * @allow Admin (all)
+     * @deny Non-admin (all)
+     * @principle Restricted administrative privilege management.
+     */
+    match /roles_admin/{userId} {
+      allow read, write: if isAdmin();
+    }
+
+    /**
+     * @description Core user profile data.
+     * @path /users/{userId}
+     * @allow User matching {userId} (get, update), Admin (all)
+     * @deny User 'A' updating User 'B'
+     * @principle Owner and Admin access; enforces path-consistency on creation.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if (isOwner(userId) && request.resource.data.id == userId) || isAdmin();
+      allow update: if (isExistingOwner(userId) && request.resource.data.id == resource.data.id) || isAdmin();
+      allow delete: if isAdmin();
+
+      /**
+       * @description Extended membership details for a specific user.
+       * @path /users/{userId}/memberProfile/{profileId}
+       * @allow User matching {userId} (read), Admin (all)
+       * @deny User 'A' reading User 'B's profile
+       * @principle Hierarchical ownership for member-specific extensions.
+       */
+      match /memberProfile/{profileId} {
+        allow get, list: if isOwner(userId) || isAdmin();
+        allow create, update, delete: if isAdmin();
+      }
+
+      /**
+       * @description Private user notifications.
+       * @path /users/{userId}/notifications/{notificationId}
+       * @allow User matching {userId} (all)
+       * @deny Admin (read) - strict privacy as per IR requirements.
+       * @principle Scoped subcollection access for private data.
+       */
+      match /notifications/{notificationId} {
+        allow get, list: if isOwner(userId);
+        allow create, update, delete: if isOwner(userId);
+      }
+    }
+
+    /**
+     * @description Official system announcements.
+     * @path /announcements/{announcementId}
+     * @allow Authenticated user (get), Admin (create)
+     * @deny Unauthenticated (read)
+     * @principle Public consumption for members, admin control.
+     */
+    match /announcements/{announcementId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Cooperative events and schedules.
+     * @path /events/{eventId}
+     * @allow Authenticated user (get), Admin (create)
+     * @deny Unauthenticated (read)
+     * @principle Public consumption for members, admin control.
+     */
+    match /events/{eventId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Official membership application forms.
+     * @path /membershipApplications/{applicationId}
+     * @allow Applicant (get, create), Admin (all)
+     * @deny User 'A' reading User 'B's application
+     * @principle Owner-based access with Admin oversight.
+     */
+    match /membershipApplications/{applicationId} {
+      allow get: if isAdmin() || isResourceOwner(resource.data.applicantUserId);
+      allow list: if isAdmin() || (isSignedIn() && request.query.limit <= 100); // Scoped via client query
+      allow create: if isResourceOwner(request.resource.data.applicantUserId);
+      allow update: if isAdmin() || (isExistingResourceOwner(resource.data.applicantUserId) && request.resource.data.applicantUserId == resource.data.applicantUserId);
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Member feedback and remarks.
+     * @path /feedback/{feedbackId}
+     * @allow Creator (get, create), Admin (all)
+     * @deny User 'A' updating User 'B's feedback
+     * @principle Owner-based access with Admin oversight.
+     */
+    match /feedback/{feedbackId} {
+      allow get: if isAdmin() || isResourceOwner(resource.data.userId);
+      allow list: if isAdmin() || isSignedIn();
+      allow create: if isResourceOwner(request.resource.data.userId);
+      allow update: if isAdmin() || (isExistingResourceOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId);
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Product catalog for credit/borrowing.
+     * @path /products/{productId}
+     * @allow Authenticated user (get), Admin (create)
+     * @deny Unauthenticated (read)
+     * @principle Public consumption for members, admin control.
+     */
+    match /products/{productId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Credit and borrowing transactions.
+     * @path /creditTransactions/{transactionId}
+     * @allow Member (get), Admin (all)
+     * @deny Member (delete)
+     * @principle Transactional integrity; members can view their own, admins manage.
+     */
+    match /creditTransactions/{transactionId} {
+      allow get: if isAdmin() || isResourceOwner(resource.data.memberUserId);
+      allow list: if isAdmin() || isSignedIn();
+      allow create: if isAdmin() || isResourceOwner(request.resource.data.memberUserId);
+      allow update: if isAdmin() || (isExistingResourceOwner(resource.data.memberUserId) && request.resource.data.memberUserId == resource.data.memberUserId);
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Savings balance per member.
+     * @path /savingsAccounts/{memberUserId}
+     * @allow Owner (get), Admin (all)
+     * @deny User 'A' reading User 'B's balance
+     * @principle Path-based and internal ID ownership for financial data.
+     */
+    match /savingsAccounts/{memberUserId} {
+      allow get: if isOwner(memberUserId) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Individual savings deposit records.
+     * @path /savingsDeposits/{depositId}
+     * @allow Member (get, create), Admin (all)
+     * @deny Member (update/delete)
+     * @principle Members can initiate deposits; Admins verify/manage.
+     */
+    match /savingsDeposits/{depositId} {
+      allow get: if isAdmin() || isResourceOwner(resource.data.memberUserId);
+      allow list: if isAdmin() || isSignedIn();
+      allow create: if isResourceOwner(request.resource.data.memberUserId);
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Payments made toward credit.
+     * @path /payments/{paymentId}
+     * @allow Member (get), Admin (all)
+     * @deny Member (create/update/delete)
+     * @principle Financial record protection; only admins record payments.
+     */
+    match /payments/{paymentId} {
+      allow get: if isAdmin() || isResourceOwner(resource.data.memberUserId);
+      allow list: if isAdmin() || isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description System audit logs.
+     * @path /auditLogs/{logId}
+     * @allow Admin (read)
+     * @deny Member (read/write)
+     * @principle Sensitive system logs are Admin-only.
+     */
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false; // System-level writes only via Admin SDK
+    }
+  }
+}

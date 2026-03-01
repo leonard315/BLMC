@@ -1,0 +1,906 @@
+{
+  "entities": {
+    "Role": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Role",
+      "type": "object",
+      "description": "Defines the different access levels and permissions within the BLMC Service Management System (e.g., Member, Administrator, Staff).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Role entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the role (e.g., 'Member', 'Administrator', 'Staff')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the permissions and responsibilities associated with this role."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user account in the BLMC Service Management System, including both cooperative members and administrative staff. This entity holds general login and profile information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address, used for login and communication.",
+          "format": "email"
+        },
+        "username": {
+          "type": "string",
+          "description": "A unique username for user login."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "contactNumber": {
+          "type": "string",
+          "description": "The user's primary contact phone number."
+        },
+        "address": {
+          "type": "string",
+          "description": "The user's residential address."
+        },
+        "roleId": {
+          "type": "string",
+          "description": "Reference to the Role entity indicating the user's access level (e.g., Member, Administrator). (Relationship: Role 1:N User)"
+        },
+        "accountStatus": {
+          "type": "string",
+          "description": "The current status of the user's account (e.g., 'Active', 'Inactive', 'PendingApproval')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user account was created.",
+          "format": "date-time"
+        },
+        "lastUpdatedAt": {
+          "type": "string",
+          "description": "Timestamp of the last update to the user's profile.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "username",
+        "firstName",
+        "lastName",
+        "contactNumber",
+        "address",
+        "roleId",
+        "accountStatus",
+        "createdAt"
+      ]
+    },
+    "MemberProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MemberProfile",
+      "type": "object",
+      "description": "Extends the User entity with specific details pertinent to cooperative members and their membership status within BLMC.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MemberProfile entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User entity for the member's login and basic profile information. (Relationship: User 1:1 MemberProfile)"
+        },
+        "membershipApplicationDate": {
+          "type": "string",
+          "description": "The date and time when the member initially applied for membership.",
+          "format": "date-time"
+        },
+        "membershipApprovalDate": {
+          "type": "string",
+          "description": "The date and time when the member's application was approved by an administrator.",
+          "format": "date-time"
+        },
+        "membershipStatus": {
+          "type": "string",
+          "description": "The current status of the membership (e.g., 'Approved', 'Pending', 'Deactivated', 'Rejected')."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "membershipApplicationDate",
+        "membershipStatus"
+      ]
+    },
+    "Announcement": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Announcement",
+      "type": "object",
+      "description": "Represents official announcements posted by administrators for cooperative members.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Announcement entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the announcement."
+        },
+        "content": {
+          "type": "string",
+          "description": "The full content or message of the announcement."
+        },
+        "postDate": {
+          "type": "string",
+          "description": "The date and time when the announcement was posted.",
+          "format": "date-time"
+        },
+        "postedByUserId": {
+          "type": "string",
+          "description": "Reference to the User entity who posted the announcement (an administrator). (Relationship: User 1:N Announcement)"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if the announcement is currently active and visible to members."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content",
+        "postDate",
+        "postedByUserId",
+        "isActive"
+      ]
+    },
+    "Event": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Event",
+      "type": "object",
+      "description": "Represents cooperative events posted by administrators.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Event entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the event."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the event."
+        },
+        "eventDate": {
+          "type": "string",
+          "description": "The date when the event is scheduled to occur.",
+          "format": "date"
+        },
+        "eventTime": {
+          "type": "string",
+          "description": "The time when the event is scheduled to occur (e.g., '10:00 AM - 12:00 PM')."
+        },
+        "location": {
+          "type": "string",
+          "description": "The physical or virtual location where the event will be held."
+        },
+        "postedByUserId": {
+          "type": "string",
+          "description": "Reference to the User entity who posted the event (an administrator). (Relationship: User 1:N Event)"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if the event is currently active and visible to members."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "eventDate",
+        "location",
+        "postedByUserId",
+        "isActive"
+      ]
+    },
+    "Notification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Notification",
+      "type": "object",
+      "description": "Stores notifications sent to individual users for announcements, events, financial updates, or registration responses.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Notification entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User entity who is the recipient of the notification. (Relationship: User 1:N Notification)"
+        },
+        "message": {
+          "type": "string",
+          "description": "The content of the notification message."
+        },
+        "type": {
+          "type": "string",
+          "description": "The category or type of the notification (e.g., 'Announcement', 'Event', 'RegistrationResponse', 'DebtUpdate', 'SavingsUpdate')."
+        },
+        "isRead": {
+          "type": "boolean",
+          "description": "Boolean flag indicating if the user has read the notification."
+        },
+        "sentAt": {
+          "type": "string",
+          "description": "The date and time when the notification was sent.",
+          "format": "date-time"
+        },
+        "referenceEntityId": {
+          "type": "string",
+          "description": "Optional reference to the ID of the entity that triggered the notification (e.g., Announcement ID, Event ID, CreditTransaction ID). (Relationship: various 1:N Notification)"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "message",
+        "type",
+        "isRead",
+        "sentAt"
+      ]
+    },
+    "MembershipApplicationForm": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MembershipApplicationForm",
+      "type": "object",
+      "description": "Records the details of a member's application for cooperative membership, including administrative responses.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MembershipApplicationForm entity."
+        },
+        "applicantUserId": {
+          "type": "string",
+          "description": "Reference to the User entity who submitted the application. (Relationship: User 1:N MembershipApplicationForm)"
+        },
+        "applicationDetails": {
+          "type": "string",
+          "description": "Detailed information submitted by the applicant in a structured format (e.g., JSON string or text). This might include fields beyond the basic user profile."
+        },
+        "submissionDate": {
+          "type": "string",
+          "description": "The date and time when the membership application was submitted.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the application (e.g., 'Pending', 'Approved', 'Rejected')."
+        },
+        "responseDate": {
+          "type": "string",
+          "description": "The date and time when an administrator responded to the application.",
+          "format": "date-time"
+        },
+        "respondedByUserId": {
+          "type": "string",
+          "description": "Reference to the User entity (administrator) who processed and responded to the application. (Relationship: User 1:N MembershipApplicationForm)"
+        },
+        "adminRemarks": {
+          "type": "string",
+          "description": "Optional remarks or reasons provided by the administrator regarding the application status."
+        }
+      },
+      "required": [
+        "id",
+        "applicantUserId",
+        "applicationDetails",
+        "submissionDate",
+        "status"
+      ]
+    },
+    "Feedback": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Feedback",
+      "type": "object",
+      "description": "Records feedback or remarks submitted by members.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Feedback entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User entity who submitted the feedback. (Relationship: User 1:N Feedback)"
+        },
+        "subject": {
+          "type": "string",
+          "description": "The subject or topic of the feedback."
+        },
+        "message": {
+          "type": "string",
+          "description": "The full content of the feedback message."
+        },
+        "submissionDate": {
+          "type": "string",
+          "description": "The date and time when the feedback was submitted.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the feedback (e.g., 'New', 'Reviewed', 'Resolved')."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "subject",
+        "message",
+        "submissionDate",
+        "status"
+      ]
+    },
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a cooperative product available for members to borrow or purchase on credit.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Product entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the product."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the product."
+        },
+        "quantityInStock": {
+          "type": "number",
+          "description": "The current quantity of the product available in inventory."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "The price of a single unit of the product, used for credit calculations."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if the product is currently active and available for credit/borrowing."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "quantityInStock",
+        "unitPrice",
+        "isActive"
+      ]
+    },
+    "CreditTransaction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CreditTransaction",
+      "type": "object",
+      "description": "Records details of products borrowed or taken on credit by a member, including request, approval, and payment tracking.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CreditTransaction entity."
+        },
+        "memberUserId": {
+          "type": "string",
+          "description": "Reference to the User entity (member) who initiated the credit transaction. (Relationship: User 1:N CreditTransaction)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to the Product entity being borrowed/credited. (Relationship: Product 1:N CreditTransaction)"
+        },
+        "requestedQuantity": {
+          "type": "number",
+          "description": "The quantity of the product initially requested by the member."
+        },
+        "approvedQuantity": {
+          "type": "number",
+          "description": "The quantity of the product approved for credit by an administrator. This can be less than or equal to requested quantity."
+        },
+        "requestDate": {
+          "type": "string",
+          "description": "The date and time when the member submitted the credit request.",
+          "format": "date-time"
+        },
+        "transactionDate": {
+          "type": "string",
+          "description": "The date and time when the credit transaction was approved and recorded.",
+          "format": "date-time"
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "The due date for repayment of the credit.",
+          "format": "date-time"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The total monetary value of the approved credit transaction (approved quantity * unit price at transaction time)."
+        },
+        "outstandingBalance": {
+          "type": "number",
+          "description": "The remaining balance to be paid for this credit transaction."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the credit transaction (e.g., 'Pending', 'Approved', 'Rejected', 'Partially Paid', 'Fully Paid', 'Overdue')."
+        },
+        "approvedByUserId": {
+          "type": "string",
+          "description": "Reference to the User entity (administrator) who approved or rejected the credit request. (Relationship: User 1:N CreditTransaction)"
+        },
+        "adminRemarks": {
+          "type": "string",
+          "description": "Optional remarks by the administrator regarding the credit approval or rejection."
+        }
+      },
+      "required": [
+        "id",
+        "memberUserId",
+        "productId",
+        "requestedQuantity",
+        "approvedQuantity",
+        "requestDate",
+        "transactionDate",
+        "dueDate",
+        "totalAmount",
+        "outstandingBalance",
+        "status"
+      ]
+    },
+    "SavingsAccount": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SavingsAccount",
+      "type": "object",
+      "description": "Stores the current savings balance for a specific cooperative member.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SavingsAccount entity."
+        },
+        "memberUserId": {
+          "type": "string",
+          "description": "Reference to the User entity (member) who owns this savings account. (Relationship: User 1:1 SavingsAccount)"
+        },
+        "balance": {
+          "type": "number",
+          "description": "The current total monetary balance in the member's savings account."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The date and time when this savings account was created.",
+          "format": "date-time"
+        },
+        "lastUpdatedAt": {
+          "type": "string",
+          "description": "The date and time of the last update to the savings account balance.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "memberUserId",
+        "balance",
+        "createdAt",
+        "lastUpdatedAt"
+      ]
+    },
+    "SavingsDeposit": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SavingsDeposit",
+      "type": "object",
+      "description": "Records individual deposit transactions made to a member's savings account.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SavingsDeposit entity."
+        },
+        "savingsAccountId": {
+          "type": "string",
+          "description": "Reference to the SavingsAccount entity where the deposit was made. (Relationship: SavingsAccount 1:N SavingsDeposit)"
+        },
+        "memberUserId": {
+          "type": "string",
+          "description": "Reference to the User entity (member) who made the deposit. (Relationship: User 1:N SavingsDeposit)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The monetary amount of the deposit."
+        },
+        "depositDate": {
+          "type": "string",
+          "description": "The date and time when the deposit was made.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The verification status of the deposit (e.g., 'Pending', 'Verified', 'Rejected')."
+        },
+        "verifiedByUserId": {
+          "type": "string",
+          "description": "Reference to the User entity (administrator) who verified the deposit. (Relationship: User 1:N SavingsDeposit)"
+        },
+        "adminRemarks": {
+          "type": "string",
+          "description": "Optional remarks by the administrator regarding the deposit verification."
+        }
+      },
+      "required": [
+        "id",
+        "savingsAccountId",
+        "memberUserId",
+        "amount",
+        "depositDate",
+        "status"
+      ]
+    },
+    "Payment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Payment",
+      "type": "object",
+      "description": "Records payments made by members towards their credit transactions.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Payment entity."
+        },
+        "memberUserId": {
+          "type": "string",
+          "description": "Reference to the User entity (member) who made the payment. (Relationship: User 1:N Payment)"
+        },
+        "creditTransactionId": {
+          "type": "string",
+          "description": "Reference to the CreditTransaction entity that this payment is for. (Relationship: CreditTransaction 1:N Payment)"
+        },
+        "amountPaid": {
+          "type": "number",
+          "description": "The monetary amount paid in this transaction."
+        },
+        "paymentDate": {
+          "type": "string",
+          "description": "The date and time when the payment was recorded.",
+          "format": "date-time"
+        },
+        "recordedByUserId": {
+          "type": "string",
+          "description": "Reference to the User entity (administrator) who recorded the payment. (Relationship: User 1:N Payment)"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "The method used for the payment (e.g., 'Cash', 'Bank Transfer', 'Online Payment')."
+        }
+      },
+      "required": [
+        "id",
+        "memberUserId",
+        "creditTransactionId",
+        "amountPaid",
+        "paymentDate"
+      ]
+    },
+    "AuditLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AuditLog",
+      "type": "object",
+      "description": "Records all significant user activities and system actions for auditing and security purposes.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AuditLog entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User entity who performed the action. Can be null for system-level actions. (Relationship: User 1:N AuditLog)"
+        },
+        "actionType": {
+          "type": "string",
+          "description": "The type of action performed (e.g., 'LOGIN', 'MEMBER_UPDATE', 'ANNOUNCEMENT_CREATE', 'CREDIT_APPROVE', 'SAVINGS_VERIFY')."
+        },
+        "entityType": {
+          "type": "string",
+          "description": "The type of data entity that was affected by the action (e.g., 'User', 'MemberProfile', 'Announcement', 'CreditTransaction', 'Product')."
+        },
+        "entityId": {
+          "type": "string",
+          "description": "The unique identifier of the specific entity instance affected by the action."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed, human-readable description of the action performed."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The date and time when the action occurred.",
+          "format": "date-time"
+        },
+        "ipAddress": {
+          "type": "string",
+          "description": "The IP address from which the action was initiated."
+        },
+        "details": {
+          "type": "string",
+          "description": "Optional JSON string containing additional details about the action, such as old and new values for updates."
+        }
+      },
+      "required": [
+        "id",
+        "actionType",
+        "entityType",
+        "entityId",
+        "description",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/roles/{roleId}",
+        "definition": {
+          "entityName": "Role",
+          "schema": {
+            "$ref": "#/backend/entities/Role"
+          },
+          "description": "Stores static definitions of roles (e.g., Member, Administrator). This collection is primarily for reference and not for assigning roles to users. Access: Read-only for authenticated users, Admin can manage."
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Dedicated collection to mark users as administrators. The existence of a document in this collection indicates a user has admin privileges. Used for Authorization Independence (DBAC). Access: Admin-only write, enables efficient role checks in security rules.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who is an administrator. This ID corresponds to request.auth.uid."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores primary user profile information. Access is restricted to the owner (request.auth.uid) and administrators. This document contains the user's roleName (denormalized) for basic authorization.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user. This ID corresponds to request.auth.uid."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/memberProfile",
+        "definition": {
+          "entityName": "MemberProfile",
+          "schema": {
+            "$ref": "#/backend/entities/MemberProfile"
+          },
+          "description": "Stores specific details for cooperative members, extending the base User profile. This is a subcollection of a user, ensuring path-based ownership. Access: Owner (request.auth.uid) and administrators. Includes denormalized 'userId' field for authorization independence where needed.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the parent user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/announcements/{announcementId}",
+        "definition": {
+          "entityName": "Announcement",
+          "schema": {
+            "$ref": "#/backend/entities/Announcement"
+          },
+          "description": "Stores official announcements posted by administrators. Read-access for all authenticated users, write-access for administrators only. Includes 'postedByUserId' for write authorization rules and 'isActive' for QAP filtering.",
+          "params": [
+            {
+              "name": "announcementId",
+              "description": "The unique ID of the announcement."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/events/{eventId}",
+        "definition": {
+          "entityName": "Event",
+          "schema": {
+            "$ref": "#/backend/entities/Event"
+          },
+          "description": "Stores cooperative events posted by administrators. Read-access for all authenticated users, write-access for administrators only. Includes 'postedByUserId' for write authorization rules and 'isActive' for QAP filtering.",
+          "params": [
+            {
+              "name": "eventId",
+              "description": "The unique ID of the event."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/notifications/{notificationId}",
+        "definition": {
+          "entityName": "Notification",
+          "schema": {
+            "$ref": "#/backend/entities/Notification"
+          },
+          "description": "Stores individual notifications for each user. Path-based ownership (request.auth.uid must match userId). Supports QAP for user-specific notification lists. Includes denormalized 'userId' field for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the recipient user."
+            },
+            {
+              "name": "notificationId",
+              "description": "The unique ID of the notification."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/membershipApplications/{applicationId}",
+        "definition": {
+          "entityName": "MembershipApplicationForm",
+          "schema": {
+            "$ref": "#/backend/entities/MembershipApplicationForm"
+          },
+          "description": "Records all membership application forms. Members can only read/update their own application, while administrators can read/list all and update status. Includes denormalized 'applicantUserId' for authorization independence and 'respondedByUserId' for admin actions.",
+          "params": [
+            {
+              "name": "applicationId",
+              "description": "The unique ID of the membership application form."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/feedback/{feedbackId}",
+        "definition": {
+          "entityName": "Feedback",
+          "schema": {
+            "$ref": "#/backend/entities/Feedback"
+          },
+          "description": "Records all member feedback/remarks. Members can only read/update their own feedback, while administrators can read/list all and update status. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "feedbackId",
+              "description": "The unique ID of the feedback entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Stores cooperative product details available for credit/borrowing. Read-access for all authenticated users (especially for active products), write-access for administrators only. Includes 'isActive' for QAP filtering.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique ID of the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/creditTransactions/{transactionId}",
+        "definition": {
+          "entityName": "CreditTransaction",
+          "schema": {
+            "$ref": "#/backend/entities/CreditTransaction"
+          },
+          "description": "Records all credit transactions. Members can only read/update their own, administrators can read/list all and manage status. Includes denormalized 'memberUserId' for authorization independence and 'approvedByUserId' for admin actions.",
+          "params": [
+            {
+              "name": "transactionId",
+              "description": "The unique ID of the credit transaction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/savingsAccounts/{memberUserId}",
+        "definition": {
+          "entityName": "SavingsAccount",
+          "schema": {
+            "$ref": "#/backend/entities/SavingsAccount"
+          },
+          "description": "Stores the current savings balance for each cooperative member (1:1 relationship with User, using memberUserId as document ID). Access: Owner (memberUserId) and administrators. Includes denormalized 'memberUserId' for authorization independence.",
+          "params": [
+            {
+              "name": "memberUserId",
+              "description": "The unique ID of the member who owns the savings account. This is also the document ID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/savingsDeposits/{depositId}",
+        "definition": {
+          "entityName": "SavingsDeposit",
+          "schema": {
+            "$ref": "#/backend/entities/SavingsDeposit"
+          },
+          "description": "Records individual savings deposit transactions. Members can only read/create their own deposits, administrators can read/list all and verify deposits. Includes denormalized 'memberUserId' and 'savingsAccountId' for authorization independence, and 'verifiedByUserId' for admin actions.",
+          "params": [
+            {
+              "name": "depositId",
+              "description": "The unique ID of the savings deposit transaction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/payments/{paymentId}",
+        "definition": {
+          "entityName": "Payment",
+          "schema": {
+            "$ref": "#/backend/entities/Payment"
+          },
+          "description": "Records payments made by members towards their credit transactions. Members can only read their own payments, administrators can read/list all and record new payments. Includes denormalized 'memberUserId' and 'creditTransactionId' for authorization independence, and 'recordedByUserId' for admin actions.",
+          "params": [
+            {
+              "name": "paymentId",
+              "description": "The unique ID of the payment transaction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/auditLogs/{logId}",
+        "definition": {
+          "entityName": "AuditLog",
+          "schema": {
+            "$ref": "#/backend/entities/AuditLog"
+          },
+          "description": "Records all significant user activities and system actions for auditing purposes. Access: Read-only for administrators. Includes denormalized 'userId' for detail without requiring a get().",
+          "params": [
+            {
+              "name": "logId",
+              "description": "The unique ID of the audit log entry."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure for the BLMC Service Management System is designed with a strong emphasis on Authorization Independence, Structural Segregation, and consistent Access Modeling to ensure robust security rules and efficient querying. \n\n**Authorization Independence:**\n1.  **Denormalization for Ownership & Roles:** For entities like `MembershipApplicationForm`, `Feedback`, `CreditTransaction`, `SavingsDeposit`, and `Payment`, which are stored at the top level to facilitate administrator-level global listing and management, the `userId` or `memberUserId` of the owner/creator is explicitly denormalized within each document. This eliminates the need for expensive and rule-breaking `get()` operations to parent documents or related user profiles for authorization checks. For instance, a member can read their `feedback` by simply checking `request.auth.uid == resource.data.userId` without retrieving the associated `User` document.\n2.  **Path-Based Ownership:** For truly private and user-specific data like `MemberProfile` and `Notification`, a hierarchical path (`/users/{userId}/...`) is used. This naturally ties access to the authenticated user's ID (`request.auth.uid == userId` in the path), ensuring authorization independence within that user's sub-tree.\n3.  **Global Roles:** Dedicated collections like `/roles_admin/{userId}` are used to store global role assignments. The *existence* of a document at `/roles_admin/$(request.auth.uid)` directly grants administrator privileges, bypassing any `get()` calls to a `User` document's `roleId` field. This provides efficient and atomic role checks for rules.\n\n**QAP (Query, Assert, Process) Support for List Operations:**\n1.  **Structural Segregation for Public/Admin Content:** Collections like `/announcements`, `/events`, and `/products` are top-level. They contain an `isActive` field, allowing members to efficiently `list` only active/public documents (`.where('isActive', '==', true)`). Administrators, identified by their presence in `/roles_admin/{userId}`, have broader read/write access to these collections.\n2.  **Hybrid Approach for User-Specific & Admin-Managed Data:** For entities like `MembershipApplicationForm`, `Feedback`, `CreditTransaction`, `SavingsDeposit`, and `Payment`, a top-level collection is used. This allows administrators to perform global `list` operations without restriction. For individual members, `list` operations are secured by querying with a `where()` clause on the denormalized `memberUserId` (e.g., `.where('memberUserId', '==', request.auth.uid)`). Firestore rules then ensure that a user can only read/list documents where `resource.data.memberUserId == request.auth.uid`, or if the user holds an administrator role. This design effectively serves both specific user queries and broad administrative oversight while maintaining QAP and authorization independence.\n3.  **Dedicated User Subcollections:** `notifications` are directly under `/users/{userId}`, ensuring `list` operations are inherently scoped to the authenticated user, satisfying QAP for private data.\n\nOverall, this structure minimizes rule complexity by externalizing authorization logic into explicit data structures and denormalized fields, making rules easy to write, debug, and maintain, while supporting efficient data access patterns for all user roles."
+  }
+}
