@@ -1,0 +1,22 @@
+{
+  "placeholderImages": [
+    {
+      "id": "hero-livestock",
+      "description": "Cattle in a farm representing BLMC core business",
+      "imageUrl": "https://picsum.photos/seed/blmc1/1200/600",
+      "imageHint": "livestock cattle"
+    },
+    {
+      "id": "cooperative-office",
+      "description": "A modern community office space",
+      "imageUrl": "https://picsum.photos/seed/blmc2/800/600",
+      "imageHint": "office building"
+    },
+    {
+      "id": "member-profile",
+      "description": "Avatar placeholder for cooperative members",
+      "imageUrl": "https://picsum.photos/seed/blmc3/200/200",
+      "imageHint": "person avatar"
+    }
+  ]
+}
